@@ -200,9 +200,9 @@ The paper reports test results only for the tuned KNN. These are included to che
 
 \## Findings
 
-
-
 \- \*\*KNN is the best classifier and Naive Bayes the worst\*\*, as in the paper. NB reaches high recall but precision of about 0.06 with every resampler.
+
+\- \*\*KNN + OSS had the highest validation scores (F1 0.882), with KNN + NCR close behind (F1 0.871)
 
 \- \*\*Balancing with SMOTE-based methods raises recall but collapses precision.\*\* LR precision falls from about 0.86-0.89 (OSS, NCR) to about 0.06, and KNN precision from about 0.89-0.93 to 0.51-0.57. The pattern holds on both validation and test.
 
@@ -211,6 +211,50 @@ The paper reports test results only for the tuned KNN. These are included to che
 \- \*\*SMOTE + Tomek Links removed nothing\*\*, so it is identical to SMOTE. SMOTE + ENN removed 244 genuine rows and scored lowest for KNN, as in the paper.
 
 \- \*\*Tuning k did not help\*\*, which agrees with the paper's conclusion.
+
+
+
+\## Best combination: where this reproduction differs from the paper
+
+
+
+The paper concludes that \*\*KNN with NCR\*\* is the best combination. In this reproduction, \*\*KNN with OSS\*\* scored highest on the validation set, with KNN + NCR close behind:
+
+
+
+| KNN (k=3) | Set | Precision | Recall | F1 | PR AUC |
+
+|---|---|---|---|---|---|
+
+| OSS | Validation | 0.935 | 0.835 | 0.882 | 0.896 |
+
+| NCR | Validation | 0.889 | 0.854 | 0.871 | 0.861 |
+
+| OSS | Test (extra) | 0.904 | 0.764 | 0.828 | 0.856 |
+
+| NCR | Test (extra) | 0.873 | 0.791 | 0.830 | 0.833 |
+
+
+
+The two are effectively tied: the validation F1 gap is 0.011, which is a few transactions out of 103 fraud cases, and on the test set their F1 is the same (0.83). OSS has the higher PR AUC on both sets, and NCR the slightly higher recall.
+
+
+
+Why the ranking can differ from the paper:
+
+
+
+\- The paper's OSS kept only 4,962 genuine rows, while mine kept about 134,000. My OSS set is therefore almost the same as the NCR set, so similar KNN scores are expected. The paper's OSS was a much smaller, more heavily undersampled set.
+
+\- The retained OSS size changed by a few hundred rows between runs with the same seed, so the OSS result is not perfectly stable.
+
+\- With only 103 (validation) and 148 (test) fraud cases, a one-or-two-point F1 difference cannot separate the two reliably.
+
+
+
+The paper's NCR advantage was therefore \*\*not reproduced\*\*, but the main conclusion is: KNN with an undersampling method that keeps the natural class balance (OSS or NCR) beats SMOTE-based methods by a wide margin.
+
+
 
 
 
